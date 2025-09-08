@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Girlfriend</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      background: url("background.png") no-repeat center center fixed;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      margin: 0;
+      color: #fff;
+    }
+    h1 {
+      margin-top: 50px;
+      font-size: 2.5em;
+      color: #ff4da6;
+      text-shadow: 0 0 10px #ff4da6, 0 0 20px #ff1a75;
+      text-align: center;
+    }
+    .buttons {
+      margin-top: 120px;
+      display: flex;
+      justify-content: center;
+      gap: 100px;
+      position: relative;
+      width: 100%;
+      z-index: 2;
+    }
+    button {
+      padding: 20px 40px;
+      font-size: 1.5em;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.8), 0 0 40px rgba(255, 0, 255, 0.6);
+      position: relative;
+      z-index: 3;
+    }
+    #yesBtn {
+      background: #f714ff;
+      color: #111;
+      animation: pulse 1.5s infinite alternate ease-in-out;
+      overflow: visible;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); box-shadow: 0 0 20px #39ff14, 0 0 40px #39ff14; }
+      to   { transform: scale(1.2); box-shadow: 0 0 40px #39ff14, 0 0 80px #39ff14; }
+    }
+    #noBtn {
+      background: #ff073a;
+      color: white;
+    }
+    .heart {
+      position: absolute;
+      font-size: 2.5rem; /* bigger heart size */
+      color: #ff4da6;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: floatUp 3s ease forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .sparkle {
+      position: absolute;
+      font-size: 1rem;
+      color: #39ff14;
+      opacity: 0.8;
+      pointer-events: none;
+      animation: sparkleUp 1.5s linear forwards;
+    }
+    @keyframes sparkleUp {
+      0% { transform: translateY(0) scale(0.5); opacity: 1; }
+      100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Will you be my girlfriend? 💖</h1>
+  <div class="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <audio id="bgMusic" src="music.mp3"></audio>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const bgMusic = document.getElementById("bgMusic");
+
+    // Wiggle + move "No" button (with safe margin)
+    noBtn.addEventListener("mouseover", () => {
+      noBtn.style.transform = "rotate(10deg)";
+      setTimeout(() => { noBtn.style.transform = "rotate(-10deg)"; }, 150);
+      setTimeout(() => { noBtn.style.transform = "rotate(0deg)"; }, 300);
+
+      const margin = 200;
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - margin * 2) + margin;
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - margin * 2) + margin;
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    });
+
+    // Sparkles around Yes button
+    setInterval(() => {
+      createSparkle();
+    }, 400);
+
+    function createSparkle() {
+      const sparkle = document.createElement("div");
+      sparkle.classList.add("sparkle");
+      sparkle.textContent = "✨";
+
+      const rect = yesBtn.getBoundingClientRect();
+      const offsetX = (Math.random() - 0.5) * rect.width;
+      const offsetY = (Math.random() - 0.5) * rect.height;
+
+      sparkle.style.left = rect.left + rect.width / 2 + offsetX + "px";
+      sparkle.style.top = rect.top + window.scrollY + rect.height / 2 + offsetY + "px";
+
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 1500);
+    }
+
+    // Heart shape points
+    const heartPoints = [];
+    for (let t = 0; t < Math.PI * 2; t += 0.20) { // more points for bigger shape
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      heartPoints.push({x, y});
+    }
+
+    yesBtn.addEventListener("click", () => {
+      // Play music
+      bgMusic.play();
+
+      // Move Yes button to center of heart
+      yesBtn.style.position = "absolute";
+      yesBtn.style.left = (window.innerWidth / 2 - yesBtn.offsetWidth / 2) + "px";
+      yesBtn.style.top = (window.innerHeight / 3 - yesBtn.offsetHeight / 3) + "px";
+
+      // Show big heart made of emojis
+      heartPoints.forEach((p, i) => {
+        setTimeout(() => createHeart(p), i * 50);
+      });
+
+      // Redirect after animation
+      setTimeout(() => {
+        window.location.href = "congrats.html";
+      }, 5000);
+    });
+
+    function createHeart(p) {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "💖";
+
+      const scale = 25; // bigger heart spread
+      const centerX = window.innerWidth / 2 + p.x * scale;
+      const centerY = window.innerHeight / 2 + p.y * scale;
+
+      heart.style.left = centerX + "px";
+      heart.style.top = centerY + "px";
+
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

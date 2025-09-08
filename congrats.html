@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Congratulations</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    /* Background video full screen */
+    video.bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+    /* Dim overlay */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+    /* Big animated heart */
+    .big-heart {
+      width: 300px;
+      height: 300px;
+      background: red;
+      position: relative;
+      top: 40px;
+      transform: rotate(-45deg);
+      animation: slowHeartbeat 3s infinite;
+      box-shadow: 0 0 40px red, 0 0 80px crimson;
+      z-index: 1;
+    }
+    .big-heart::before,
+    .big-heart::after {
+      content: "";
+      width: 300px;
+      height: 300px;
+      background: inherit;
+      border-radius: 50%;
+      position: absolute;
+    }
+    .big-heart::before { top: -150px; left: 0; }
+    .big-heart::after { left: 150px; top: 0; }
+
+    /* Slow heartbeat + color change */
+    @keyframes slowHeartbeat {
+      0%, 100% { 
+        transform: rotate(-45deg) scale(1);
+        background: #ff1a1a;
+        box-shadow: 0 0 40px #ff1a1a, 0 0 80px #ff4d4d;
+      }
+      25% { 
+        transform: rotate(-45deg) scale(1.1);
+        background: #ff4da6;
+        box-shadow: 0 0 60px #ff4da6, 0 0 100px #ff80bf;
+      }
+      50% { 
+        transform: rotate(-45deg) scale(0.95);
+        background: #cc33ff;
+        box-shadow: 0 0 40px #cc33ff, 0 0 90px #e066ff;
+      }
+      75% { 
+        transform: rotate(-45deg) scale(1.1);
+        background: #ff6699;
+        box-shadow: 0 0 70px #ff6699, 0 0 120px #ff99cc;
+      }
+    }
+
+    /* Message inside */
+    .message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 1.8em;
+      font-weight: bold;
+      text-align: center;
+      width: 280px;
+      line-height: 1.4em;
+      text-shadow: 0 0 10px #fff, 0 0 20px pink;
+      z-index: 2;
+      animation: textHeartbeat 3s infinite;
+    }
+    @keyframes textHeartbeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      25% { transform: translate(-50%, -50%) scale(1.1); }
+      50% { transform: translate(-50%, -50%) scale(0.95); }
+      75% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    /* Animated text entry */
+    .line {
+      opacity: 0;
+      display: block;
+      animation: fadeSlide 2s forwards;
+    }
+    .line:nth-child(1) { animation-delay: 0.5s; transform: translateX(-100px); }
+    .line:nth-child(2) { animation-delay: 1.5s; transform: translateY(100px); }
+    .line:nth-child(3) { animation-delay: 2.5s; transform: translateX(100px); }
+    @keyframes fadeSlide {
+      to { opacity: 1; transform: translate(0,0); }
+    }
+
+    /* Border hearts */
+    .border-heart {
+      position: absolute;
+      font-size: 1.2rem;
+      color: #fff;
+      text-shadow: 0 0 5px pink, 0 0 10px red;
+      animation: orbit 15s linear infinite;
+    }
+    @keyframes orbit {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background video -->
+  <video autoplay muted loop class="bg-video">
+    <source src="background.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Overlay -->
+  <div class="overlay"></div>
+
+  <div class="big-heart"></div>
+  <div class="message" id="messageBox">
+    <span class="line">💕 You are officially</span><br>
+    <span class="line">Mr. Roshan’s</span><br>
+    <span class="line">girlfriend 💕</span>
+  </div>
+
+  <!-- Music -->
+  <audio id="bgMusic" src="cong-music.mp3" autoplay loop></audio>
+
+  <script>
+    // Place little hearts along heart border
+    const numHearts = 20;
+    const radius = 25;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2 + 40;
+
+    for (let i = 0; i < numHearts; i++) {
+      const t = (i / numHearts) * 2 * Math.PI;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+
+      const heart = document.createElement("div");
+      heart.classList.add("border-heart");
+      heart.textContent = "💖";
+      heart.style.left = centerX + x * radius + "px";
+      heart.style.top  = centerY + y * radius + "px";
+      heart.style.animationDelay = `${i * 0.3}s`;
+
+      document.body.appendChild(heart);
+    }
+  </script>
+</body>
+</html>
